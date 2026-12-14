@@ -1,43 +1,103 @@
 
 from pathlib import Path
 import shutil
+from datetime import datetime
 
-# Desktop test folder
-folder = Path.home() / "Desktop" / "TestFiles"
+# File categories
+FILE_CATEGORIES = {
+    "Documents": [".pdf", ".doc", ".docx", ".txt", ".ppt", ".pptx", ".xls", ".xlsx"],
+    "Images": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg"],
+    "Videos": [".mp4", ".avi", ".mov", ".mkv"],
+    "Audio": [".mp3", ".wav", ".aac", ".flac"],
+    "Archives": [".zip", ".rar", ".7z", ".tar"],
+    "Code": [".py", ".java", ".html", ".css", ".js", ".cpp"]
+}
+
+REPORT_NAME = "organization_report.txt"
+
+
+def get_category(extension):
+    for category, extensions in FILE_CATEGORIES.items():
+        if extension in extensions:
+            return category
+    return "Others"
+
 
 def organize_files():
-    # Check whether the folder exists
-    if not folder.exists():
-        print("TestFiles folder not found!")
+
+    print("=" * 45)
+    print("          PYTHON FILE ORGANIZER")
+    print("=" * 45)
+
+    folder_path = input("\nEnter folder path to organize: ").strip().strip('"')
+    folder = Path(folder_path)
+
+    if not folder.exists() or not folder.is_dir():
+        print("\nError: Please enter a valid folder!")
         return
 
-    files = [item for item in folder.iterdir() if item.is_file()]
+    files = [
+        item for item in folder.iterdir()
+        if item.is_file() and item.name != REPORT_NAME
+    ]
 
     if not files:
-        print("No files found to organize!")
+        print("\nNo files found in this folder!")
         return
 
-    # Organize files by extension
+    organized_count = 0
+    skipped_count = 0
+    activity = []
+
     for file in files:
-        extension = file.suffix.lower().replace(".", "")
 
-        if not extension:
-            extension = "Other"
+        extension = file.suffix.lower()
+        category = get_category(extension)
 
-        destination = folder / extension
+        destination = folder / category
         destination.mkdir(exist_ok=True)
 
         new_path = destination / file.name
 
-        # Avoid overwriting an existing file
         if new_path.exists():
             print(f"Skipped duplicate: {file.name}")
+            skipped_count += 1
+            activity.append(f"Skipped: {file.name}")
             continue
 
         shutil.move(str(file), str(new_path))
-        print(f"Organized: {file.name} -> {extension}/")
 
-    print("\nFiles organized successfully!")
+        print(f"Organized: {file.name} -> {category}/")
+        organized_count += 1
+        activity.append(f"Organized: {file.name} -> {category}/")
+
+    # Create activity report
+    report_path = folder / REPORT_NAME
+
+    with report_path.open("w", encoding="utf-8") as report:
+        report.write("PYTHON FILE ORGANIZER - ACTIVITY REPORT\n")
+        report.write("=" * 45 + "\n")
+        report.write(f"Date and Time: {datetime.now()}\n")
+        report.write(f"Selected Folder: {folder}\n\n")
+
+        report.write(f"Files Organized: {organized_count}\n")
+        report.write(f"Files Skipped: {skipped_count}\n\n")
+
+        report.write("ACTIVITY DETAILS\n")
+        report.write("-" * 45 + "\n")
+
+        for item in activity:
+            report.write(item + "\n")
+
+        report.write("\nOrganization completed successfully!\n")
+
+    print("\n" + "=" * 45)
+    print("           ORGANIZATION REPORT")
+    print("=" * 45)
+    print(f"Files organized: {organized_count}")
+    print(f"Files skipped: {skipped_count}")
+    print(f"Report saved: {report_path}")
+    print("\nOrganization completed successfully!")
 
 
 if __name__ == "__main__":
