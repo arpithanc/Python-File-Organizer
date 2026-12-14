@@ -11,7 +11,7 @@ A Python automation project that automatically organizes files into categorized 
 - Prevents overwriting duplicate filenames.
 - Generates an automatic activity report.
 - Records date, time, organized files, and skipped files.
--  Displays a preview of file movements before organizing.
+- Displays a preview of file movements before organizing.
 - Allows users to cancel the operation before any files are moved.
 
 ## 🛠️ Technologies Used
