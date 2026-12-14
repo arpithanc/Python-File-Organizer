@@ -23,13 +23,34 @@ def get_category(extension):
     return "Others"
 
 
+def preview_files(files):
+    print("\n" + "=" * 45)
+    print("       FILE ORGANIZATION PREVIEW")
+    print("=" * 45)
+
+    for file in files:
+        category = get_category(file.suffix.lower())
+        print(f"{file.name} -> {category}/")
+
+    print("=" * 45)
+
+    choice = input(
+        "\nDo you want to continue? (yes/no): "
+    ).strip().lower()
+
+    return choice == "yes"
+
+
 def organize_files():
 
     print("=" * 45)
     print("          PYTHON FILE ORGANIZER")
     print("=" * 45)
 
-    folder_path = input("\nEnter folder path to organize: ").strip().strip('"')
+    folder_path = input(
+        "\nEnter folder path to organize: "
+    ).strip().strip('"')
+
     folder = Path(folder_path)
 
     if not folder.exists() or not folder.is_dir():
@@ -43,6 +64,11 @@ def organize_files():
 
     if not files:
         print("\nNo files found in this folder!")
+        return
+
+    # Show preview before organizing
+    if not preview_files(files):
+        print("\nOrganization cancelled. No files were moved.")
         return
 
     organized_count = 0
@@ -69,13 +95,17 @@ def organize_files():
 
         print(f"Organized: {file.name} -> {category}/")
         organized_count += 1
-        activity.append(f"Organized: {file.name} -> {category}/")
+        activity.append(
+            f"Organized: {file.name} -> {category}/"
+        )
 
-    # Create activity report
+    # Generate activity report
     report_path = folder / REPORT_NAME
 
     with report_path.open("w", encoding="utf-8") as report:
-        report.write("PYTHON FILE ORGANIZER - ACTIVITY REPORT\n")
+        report.write(
+            "PYTHON FILE ORGANIZER - ACTIVITY REPORT\n"
+        )
         report.write("=" * 45 + "\n")
         report.write(f"Date and Time: {datetime.now()}\n")
         report.write(f"Selected Folder: {folder}\n\n")
@@ -89,7 +119,9 @@ def organize_files():
         for item in activity:
             report.write(item + "\n")
 
-        report.write("\nOrganization completed successfully!\n")
+        report.write(
+            "\nOrganization completed successfully!\n"
+        )
 
     print("\n" + "=" * 45)
     print("           ORGANIZATION REPORT")
